@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A page without a captcha</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>A page without a captcha</h1>
+    <p>Nothing to solve here.</p>
+    <pre id="result"></pre>
+  </body>
+</html>

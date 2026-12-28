@@ -1,0 +1,23 @@
+name: check
+
+# main itself is checked by release.yml, before it publishes.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # The same command as on a developer's machine: everything runs in the toolbox container.
+      - name: Type-check, unit tests, end-to-end tests, release zip
+        run: make check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safeconduct-extension
+          path: release/*.zip
+          if-no-files-found: error

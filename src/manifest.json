@@ -1,0 +1,79 @@
+{
+  "manifest_version": 3,
+  "name": "SafeConduct Captcha Solver",
+  "version": "0.0.0",
+  "description": "For automated browsers: solves reCAPTCHA, hCaptcha and Turnstile through the SafeConduct API and tells your script when it is done.",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3IFZLJZk0ZJDQ+4RXm+vhV1UkYuePyC7qKuH3sfx6VI0NgWmXeMcW8vUmSZtd1CsMt9KwgY6KbBj1A4V91/Jqs1N/016qwAZNz3X687RrbeIbYOUr/VgDdn5t7XoHWTZ16/8FKgmHC15xuDH2nIfTVgXh5WtaO6NJAFN1INjgizzSRj0+24bs8X/gZ1F5kIZiWQFExl5mDQJMOcStfDeKyUFMRRiDXyx/Ks9N5q75S9GplbrzqIFW5Ks7eg3gtdMBNv/Q0msH/GaYISI4I/fp/H34pOhZinRNuZWmA/rxDy7N8Jt8DcXiE2K51uzV/2XpxR2aNaULgmByZeswJX3ywIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["<all_urls>"],
+  "externally_connectable": {
+    "matches": ["https://safeconduct.ai/*"]
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "exclude_matches": [
+        "*://*.google.com/recaptcha/api2/anchor*",
+        "*://*.google.com/recaptcha/api2/bframe*",
+        "*://*.google.com/recaptcha/api2/aframe*",
+        "*://*.google.com/recaptcha/enterprise/anchor*",
+        "*://*.google.com/recaptcha/enterprise/bframe*",
+        "*://*.google.com/recaptcha/enterprise/aframe*",
+        "*://*.recaptcha.net/recaptcha/api2/anchor*",
+        "*://*.recaptcha.net/recaptcha/api2/bframe*",
+        "*://*.recaptcha.net/recaptcha/api2/aframe*",
+        "*://*.recaptcha.net/recaptcha/enterprise/anchor*",
+        "*://*.recaptcha.net/recaptcha/enterprise/bframe*",
+        "*://*.recaptcha.net/recaptcha/enterprise/aframe*",
+        "*://*.hcaptcha.com/captcha/*",
+        "*://challenges.cloudflare.com/*"
+      ],
+      "js": ["hook.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "exclude_matches": [
+        "*://*.google.com/recaptcha/api2/anchor*",
+        "*://*.google.com/recaptcha/api2/bframe*",
+        "*://*.google.com/recaptcha/api2/aframe*",
+        "*://*.google.com/recaptcha/enterprise/anchor*",
+        "*://*.google.com/recaptcha/enterprise/bframe*",
+        "*://*.google.com/recaptcha/enterprise/aframe*",
+        "*://*.recaptcha.net/recaptcha/api2/anchor*",
+        "*://*.recaptcha.net/recaptcha/api2/bframe*",
+        "*://*.recaptcha.net/recaptcha/api2/aframe*",
+        "*://*.recaptcha.net/recaptcha/enterprise/anchor*",
+        "*://*.recaptcha.net/recaptcha/enterprise/bframe*",
+        "*://*.recaptcha.net/recaptcha/enterprise/aframe*",
+        "*://*.hcaptcha.com/captcha/*",
+        "*://challenges.cloudflare.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "action": {
+    "default_title": "SafeConduct Captcha Solver",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+test-results/
+shots/
+playwright-report/
+*.tgz
+.env
+.env.*
+*.pem
+*.key
+store/out/parts/

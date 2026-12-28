@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SafeConduct Extension 0.3 — clickable prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Prototype only. The popup's colours are copied from the extension's src/popup.css (0.2.8). */
+:root{
+  --b:#0c100d;--raised:#131814;--subtle:#1d221e;--line:#2b302c;--edge:#70736f;
+  --t:#f1f1ec;--t2:#c9ccc6;--tm:#989d98;
+  --act:#c8ff00;--onact:#0c100d;--swon:#f1f1ec;--knob:#131814;--idle:#7b807b;
+  --good:#34dfaa;--goodsoft:#10291f;--goodlamp:#00bf6f;
+  --warn:#f5b942;--warnsoft:#2e2410;--warnlamp:#f59e0b;
+  --bad:#ff6b86;--badsoft:#33161c;--badlamp:#ff2d55;
+  --new:#c8ff00;
+}
+.light{
+  --b:#f4f4ef;--raised:#fbfbf8;--subtle:#f0f0ed;--line:#e1e1de;--edge:#979895;
+  --t:#0c100d;--t2:#343a35;--tm:#565c57;
+  --act:#0c100d;--onact:#f4f4ef;--swon:#0c100d;--knob:#fbfbf8;--idle:#7d837e;
+  --good:#0a6b41;--goodsoft:#d9eee2;--goodlamp:#0a9a5c;
+  --warn:#7a4f00;--warnsoft:#f6e8c8;--warnlamp:#b87400;
+  --bad:#b80f2a;--badsoft:#f9dde1;--badlamp:#e0243f;
+  --new:#4d6b00;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#2a2d2b;color:#eee;font:14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 18px;background:#161917;border-bottom:1px solid #333;font-size:12.5px}
+.bar b{font-weight:700;margin-right:6px}
+.bar .grp{display:flex;gap:4px;align-items:center}
+.bar .grp span{color:#999;margin-right:4px}
+.bar button{font:inherit;font-size:12px;background:#262a27;color:#ddd;border:1px solid #3a3f3b;border-radius:6px;padding:4px 9px;cursor:pointer}
+.bar button.on{background:#c8ff00;color:#0c100d;border-color:#c8ff00}
+.legend{margin-left:auto;color:#aaa}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;background:#c8ff00;margin:0 4px 0 10px;vertical-align:0}
+.legend i.b{background:transparent;border:1px solid #888}
+.stage{display:grid;grid-template-columns:auto 1fr;gap:28px;padding:26px;align-items:start;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.stage{grid-template-columns:1fr}}
+.cap{font:500 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#9aa;margin:0 0 8px}
+
+/* ---------- the popup ---------- */
+.popup{width:360px;background:var(--b);color:var(--t);border-radius:10px;overflow:hidden;box-shadow:0 10px 40px #0008;border:1px solid #444}
+.popup .sp{flex:1}
+.top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.top .mark{width:20px;height:20px;flex:none}
+.top b{font-weight:700;letter-spacing:-.02em;font-size:15px}
+.iconbtn{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;border:1px solid transparent;background:none;color:var(--t2);cursor:pointer;padding:0}
+.iconbtn:hover{background:var(--subtle);border-color:var(--line)}
+.iconbtn svg{width:16px;height:16px}
+.iconbtn.dot{position:relative}
+.iconbtn.dot::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--act)}
+.power{display:flex;align-items:center;gap:8px;cursor:pointer}
+.power small{color:var(--t2);font-size:12.5px}
+.sw{appearance:none;position:relative;width:30px;height:18px;margin:0;flex:none;border-radius:999px;background:var(--idle);cursor:pointer;transition:background .12s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--raised);transition:left .12s}
+.sw:checked{background:var(--swon)}
+.sw:checked::after{left:14px;background:var(--knob)}
+.pad{padding:12px 14px 14px;display:grid;gap:12px}
+a.lnk,button.lnk{color:var(--t);font:inherit;font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer}
+.mut{color:var(--tm);font-size:12.5px}
+.row{display:flex;align-items:center;gap:8px}
+
+/* new: the account strip (balance + key in one small box) */
+.acct{border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:9px 12px;display:grid;gap:2px}
+.acct .num{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.acct .lbl{color:var(--tm);font-size:12.5px}
+.acct .keyline{font-size:12.5px;color:var(--tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct .keyline b{color:var(--t2);font-weight:600}
+.acct .keyline a{color:var(--tm);font-weight:500}
+.acct.lowbal .num{color:var(--bad)}
+
+.tile{border:1px solid var(--line);background:var(--raised);border-radius:10px;padding:12px 13px;display:grid;gap:6px}
+.tile h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lamp{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.lamp i{width:9px;height:9px;border-radius:50%;flex:none}
+.lamp.good{color:var(--good)} .lamp.good i{background:var(--goodlamp)}
+.lamp.warn{color:var(--warn)} .lamp.warn i{background:var(--warnlamp);animation:pulse 1s infinite}
+.lamp.bad{color:var(--bad)} .lamp.bad i{background:var(--badlamp)}
+.lamp.idle{color:var(--tm);font-weight:500} .lamp.idle i{background:var(--idle)}
+@keyframes pulse{50%{opacity:.35}}
+.arrowbtn{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);border-radius:7px;color:var(--t2);font-size:13px;flex:none;text-decoration:none}
+.skipnote{font-size:12.5px;color:var(--t2);background:var(--subtle);border-radius:7px;padding:7px 9px;display:flex;gap:8px;align-items:center}
+
+.rec{display:grid;gap:0}
+.rec .head{display:flex;align-items:center;margin-bottom:4px}
+.rec .head span{color:var(--tm);font-size:13px}
+.ritem{display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;padding:6px 0;align-items:center}
+.ritem i{width:7px;height:7px;border-radius:50%;background:var(--goodlamp)}
+.ritem.f i{background:var(--badlamp)}
+.ritem .s{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+.ritem .d{grid-column:2;font-size:12px;color:var(--tm)}
+.ritem.f .d{color:var(--bad)}
+.ritem .p{grid-row:1/3;grid-column:3;text-align:right;font-size:12.5px;color:var(--t2)}
+.ritem .p small{display:block;color:var(--tm);font-size:11.5px}
+
+.foot{border-top:1px solid var(--line);padding:9px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--tm)}
+.foot .route{display:flex;align-items:center;gap:6px;color:var(--t2);background:none;border:0;font:inherit;font-size:12.5px;padding:0;cursor:pointer}
+.foot .route svg{width:13px;height:13px}
+.foot .route:hover{text-decoration:underline;text-underline-offset:3px}
+.foot button.plain{background:none;border:0;color:var(--tm);font:inherit;font-size:12.5px;cursor:pointer;padding:0}
+
+/* settings */
+.sethead{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 8px;border-bottom:1px solid var(--line)}
+.sethead b{font-size:15px;font-weight:700}
+.sec{display:grid;gap:8px}
+.sec h4{margin:0;font:600 11px/1 "Plus Jakarta Sans";letter-spacing:.08em;text-transform:uppercase;color:var(--tm)}
+.sec .hint{font-size:12.5px;color:var(--tm);margin:0}
+.opts{border:1px solid var(--line);border-radius:10px;background:var(--raised);overflow:hidden}
+.opt{display:grid;grid-template-columns:18px 1fr auto;gap:0 10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);cursor:pointer}
+.opt:first-child{border-top:0}
+.opt:hover{background:var(--subtle)}
+.opt input{margin:0;accent-color:var(--t);width:15px;height:15px}
+.opt .n{font-size:13.5px;font-weight:600}
+.opt .s{grid-column:2/4;font-size:12px;color:var(--tm)}
+.opt .r{font-size:11.5px;color:var(--tm)}
+.opt.ty{grid-template-columns:18px 24px 1fr auto}
+.opt.ty .ico{grid-row:1/3;grid-column:2;width:24px;height:24px;border-radius:6px;object-fit:contain}
+.opt.ty .s{grid-column:3/5}
+.opt.ty.offt .ico{opacity:.45;filter:grayscale(1)}
+.opt.offt .n{color:var(--tm)}
+.badge{display:inline-block;font:600 10px/1.6 "Plus Jakarta Sans";letter-spacing:.04em;padding:0 6px;border-radius:5px;background:var(--subtle);color:var(--tm);vertical-align:1px;margin-left:4px}
+.tglrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--raised)}
+.tglrow .n{font-size:13.5px;font-weight:600}
+.tglrow .s{font-size:12px;color:var(--tm)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--tm);font:inherit;font-size:12px;padding:4px 9px;cursor:pointer}
+.seg button.on{background:var(--subtle);color:var(--t);font-weight:600}
+.lockline{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--warn);background:var(--warnsoft);border-radius:7px;padding:6px 9px}
+.lockline code{font:11.5px "JetBrains Mono",monospace}
+.opt.lockd{cursor:default;opacity:.7}
+.opt.lockd:hover{background:none}
+.fileban{font-size:12.5px;color:var(--t2);background:var(--warnsoft);border-radius:8px;padding:8px 10px}
+.fileban code{font:12px "JetBrains Mono",monospace}
+.savedline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--tm)}
+
+/* marks for what is new (toggle in the bar) */
+.marks .new{outline:1.5px dashed var(--new);outline-offset:2px;border-radius:8px}
+
+/* ---------- the fake web page with the on-page note ---------- */
+.browser{background:#fff;color:#1c1c1c;border-radius:10px;overflow:hidden;box-shadow:0 10px 40px #0008;min-height:560px;position:relative;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.browser .url{background:#e9e9ea;padding:8px 12px;font-size:12.5px;color:#444;display:flex;gap:8px;align-items:center}
+.browser .url span{background:#fff;border-radius:6px;padding:4px 10px;flex:1}
+.pagebody{padding:28px 32px;max-width:460px}
+.pagebody h2{margin:0 0 4px;font-size:22px}
+.pagebody p{margin:0 0 16px;color:#555;font-size:14px}
+.pagebody label{display:block;font-size:13px;color:#333;margin:10px 0 4px}
+.pagebody input[type=text]{width:100%;padding:8px 10px;border:1px solid #bbb;border-radius:6px;font:inherit}
+.fakecap{margin:16px 0 8px;width:300px;height:74px;border:1px solid #d3d3d3;border-radius:4px;background:#f9f9f9;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:14px;color:#333;position:relative}
+.fakecap .box{width:26px;height:26px;border:2px solid #c1c1c1;border-radius:3px;background:#fff;display:grid;place-items:center;color:#0a9a5c;font-weight:800}
+.fakecap small{position:absolute;right:10px;bottom:6px;font-size:10px;color:#888}
+.pagebody .submit{margin-top:6px;padding:8px 16px;border-radius:6px;border:1px solid #888;background:#eee;font:inherit;cursor:pointer}
+.ctl{padding:12px 32px 18px;border-top:1px solid #e5e5e5;background:#fafafa;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:#444}
+.ctl select,.ctl button{font:inherit;font-size:12.5px;padding:4px 8px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer}
+.ctl button.go{background:#0c100d;color:#fff;border-color:#0c100d}
+
+/* the note itself: what the content script would draw, inside a closed shadow root */
+.scn{position:absolute;z-index:10;display:flex;align-items:stretch;min-width:260px;max-width:340px;border-radius:10px;overflow:hidden;
+  background:#131814;color:#f1f1ec;border:1px solid #2b302c;box-shadow:0 8px 28px rgba(0,0,0,.28);
+  font:500 13.5px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;transition:opacity .25s,transform .25s}
+.scn.hide{opacity:0;transform:translateY(8px);pointer-events:none}
+.scn.corner{right:18px;bottom:18px}
+.scn .side{display:grid;place-items:center;width:42px;flex:none;background:#c8ff00;color:#0c100d}
+.scn.bad .side{background:#ff2d55;color:#fff}
+.scn.solving .side{background:#2b302c;color:#f5b942}
+.scn .side svg{width:20px;height:20px}
+.scn .txt{padding:9px 12px;display:grid;gap:1px;flex:1}
+.scn .txt b{font-weight:700;font-size:14px}
+.scn .txt small{color:#989d98;font-size:12px;font-weight:400}
+.scn .txt a{color:#f1f1ec}
+.scn .x{background:none;border:0;color:#989d98;padding:0 10px;cursor:pointer;font-size:16px}
+.scn .bar2{position:absolute;left:42px;right:0;bottom:0;height:2px;background:#c8ff00;transform-origin:left;animation:shrink 4s linear forwards}
+.scn.bad .bar2,.scn.solving .bar2{display:none}
+@keyframes shrink{to{transform:scaleX(0)}}
+.spin{width:16px;height:16px;border:2px solid #f5b94255;border-top-color:#f5b942;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* notes */
+.notes{max-width:1400px;margin:0 auto;padding:0 26px 60px;color:#cfd2cf;font-size:14px}
+.notes h2{font-size:18px;margin:28px 0 8px;color:#fff}
+.notes ul{margin:0;padding-left:20px;display:grid;gap:5px}
+.notes code{font:12.5px "JetBrains Mono",monospace;background:#1d221e;padding:1px 5px;border-radius:4px}
+.notes a{color:#c8ff00}
+</style></head>
+<body>
+
+<div class="bar">
+  <b>Extension 0.3 prototype</b>
+  <div class="grp"><span>Theme</span><button data-theme="dark" class="on">Dark</button><button data-theme="light">Light</button></div>
+  <div class="grp"><span>Key from</span><button data-ks="connection" class="on">Connected account</button><button data-ks="config">config.json</button></div>
+  <div class="grp"><span>config.json sets</span><button data-file="none" class="on">Nothing</button><button data-file="policy">Policy</button><button data-file="both">Policy + types</button></div>
+  <div class="grp"><span>Key's policy on the site</span><button data-kp="balanced" class="on">Balanced</button><button data-kp="fastest">Fastest</button></div>
+  <div class="grp"><span>Balance</span><button data-bal="12.50" class="on">$12.50</button><button data-bal="0.00">$0.00</button></div>
+  <div class="grp"><button id="marks" class="on">Show what is new</button></div>
+  <span class="legend"><i></i>dashed outline = new or changed in 0.3</span>
+</div>
+
+<div class="stage">
+  <div>
+    <p class="cap">The popup (360 px, as in Chrome)</p>
+    <div class="popup marks" id="popup"></div>
+  </div>
+  <div>
+    <p class="cap">A web page with a captcha — try it here</p>
+    <div class="browser" id="browser">
+      <div class="url">🔒 <span id="host">checkout.example-shop.com/login</span></div>
+      <div class="pagebody">
+        <h2>Sign in</h2>
+        <p>An example page. The box below stands in for the captcha widget.</p>
+        <label>Email</label><input type="text" value="me@example.com">
+        <div class="fakecap" id="fakecap"><span class="box" id="capbox"></span><span id="capname">I'm not a robot</span><small id="capvendor">reCAPTCHA v2</small></div>
+        <button class="submit">Submit</button>
+      </div>
+      <div class="ctl">
+        Captcha on this page:
+        <select id="ctype">
+          <option value="rv2">reCAPTCHA v2</option>
+          <option value="rv2e">reCAPTCHA v2 Enterprise</option>
+          <option value="rv3">reCAPTCHA v3</option>
+          <option value="rv3e">reCAPTCHA v3 Enterprise</option>
+          <option value="hc">hCaptcha</option>
+          <option value="ts" selected>Turnstile</option>
+        </select>
+        Result:
+        <select id="cres"><option value="ok">Solved</option><option value="fail">Not solved (no solver answered)</option><option value="bal">Not solved (balance too low)</option></select>
+        <button class="go" id="run">Load the page ▶</button>
+      </div>
+      <div class="scn hide corner" id="note" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h6M14 5v14M14 5h6M14 12h5M14 19h6M7 9l3 3-3 3"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const ROUTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M4 12h16M4 18h7"/></svg>';
+const TOPMARK = '<svg class="mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h7M13 5v14M13 5h7M13 12h6M13 19h7M6.5 9l3 3-3 3"/></svg>';
+
+const ICON = {rv:'data:image/png;base64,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',hc:'data:image/png;base64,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',ts:'data:image/png;base64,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'};
+const TYPES = {
+  rv2:{ic:ICON.rv,n:"reCAPTCHA v2",s:"Checkbox and invisible",short:"reCAPTCHA v2",label:"I'm not a robot"},
+  rv2e:{ic:ICON.rv,n:"reCAPTCHA v2 Enterprise",s:"Checkbox and invisible, Enterprise sitekeys",short:"reCAPTCHA v2 Enterprise",label:"I'm not a robot"},
+  rv3:{ic:ICON.rv,n:"reCAPTCHA v3",s:"Score-based, no box to click",short:"reCAPTCHA v3",label:"(invisible, runs on submit)"},
+  rv3e:{ic:ICON.rv,n:"reCAPTCHA v3 Enterprise",s:"Score-based, Enterprise sitekeys",short:"reCAPTCHA v3 Enterprise",label:"(invisible, runs on submit)"},
+  hc:{ic:ICON.hc,n:"hCaptcha",s:"Checkbox and invisible",short:"hCaptcha",label:"I am human"},
+  ts:{ic:ICON.ts,n:"Cloudflare Turnstile",s:"Managed, non-interactive and invisible",short:"Turnstile",label:"Verify you are human"},
+};
+const POLICIES = [
+  {id:null,n:"Key's setting",s:"Whatever this key has on safeconduct.ai (Balanced unless you changed it)."},
+  {id:"balanced",n:"Balanced",s:"Best mix of price, speed and success."},
+  {id:"cheapest",n:"Cheapest",s:"Lowest price among solvers that work on the site."},
+  {id:"fastest",n:"Fastest",s:"Quickest solvers that work on the site."},
+];
+const PROVIDERS = {rv2:["SolveCaptcha","$0.000605"],rv2e:["CapMonster Cloud","$0.0018"],rv3e:["CapMonster Cloud","$0.0022"],rv3:["CapMonster Cloud","$0.0015"],hc:["NoneCap","$0.00256"],ts:["DraxonCloud","$0.00075"]};
+const PROVIDERS_CHEAP = {rv2:["SolveCaptcha","$0.00055"],rv2e:["SolveCaptcha","$0.0015"],rv3e:["SolveCaptcha","$0.0019"],rv3:["SolveCaptcha","$0.0011"],hc:["NoneCap","$0.00256"],ts:["DraxonCloud","$0.00075"]};
+
+const S = {
+  theme:"dark", ks:"connection", pos:"corner", bal:"12.50", marks:true,
+  view:"main", enabled:true,
+  saved:false, policy:null, types:{rv2:true,rv2e:true,rv3:true,rv3e:true,hc:true,ts:true}, file:"none", kp:"balanced",
+  page:{host:"checkout.example-shop.com", st:"idle"},
+  recent:[
+    {h:"captcha-test.safeconduct-test.workers.dev",d:"Turnstile · DraxonCloud",p:"$0.00075",t:"2 min ago"},
+    {h:"captcha-test.safeconduct-test.workers.dev",d:"hCaptcha · NoneCap",p:"$0.00256",t:"1 h ago"},
+    {h:"shop.example.org",d:"reCAPTCHA v2 · not solved, not charged",p:"—",t:"1 h ago",f:true},
+  ],
+  spent:0.0039,
+};
+const noteOn = () => true; // always on; only config.json "notice": false turns it off (not in the popup)
+// What config.json sets in this example (bar: "config.json sets"). A set value always wins.
+const FILE = {policy:"cheapest", types:{rv2:true,rv2e:false,rv3:true,rv3e:false,hc:true,ts:true}};
+const filePolicy = () => S.file!=="none";
+const fileTypes = () => S.file==="both";
+const effPolicy = () => filePolicy() ? FILE.policy : S.policy;
+const effTypes = () => fileTypes() ? FILE.types : S.types;
+const cap = w => w[0].toUpperCase()+w.slice(1);
+const policyName = () => { const p=effPolicy(); return p ? cap(p) : `${cap(S.kp)} (key)`; };
+const typeCount = () => Object.values(effTypes()).filter(Boolean).length;
+
+function h(html){const t=document.createElement("template");t.innerHTML=html.trim();return t.content;}
+
+function render(){
+  document.body.classList.toggle("light", S.theme==="light");
+  const P = document.getElementById("popup");
+  P.classList.toggle("marks", S.marks);
+  P.innerHTML = "";
+  P.append(h(S.view==="main" ? mainView() : settingsView()));
+  wire(P);
+}
+
+function topBar(){
+  const changed = S.saved;
+  return `<header class="top">${TOPMARK}<b>SafeConduct</b><span class="sp"></span>
+    <button class="iconbtn new ${changed?"dot":""}" data-go="settings" title="Settings" aria-label="Settings">${GEAR}</button>
+    <label class="power"><small>${S.enabled?"On":"Off"}</small><input type="checkbox" role="switch" class="sw" id="sw" ${S.enabled?"checked":""}></label></header>`;
+}
+
+function acct(){
+  const low = S.bal==="0.00";
+  const key = S.ks==="connection"
+    ? `Key <b>Chrome on macOS</b> · $${S.spent.toFixed(4)} today · <a class="lnk" href="#" onclick="return false">Keys ↗</a>`
+    : `Key from <b>config.json</b> · $${S.spent.toFixed(4)} today`;
+  return `<div class="acct new ${low?"lowbal":""}">
+    <div class="row"><span class="num">$${S.bal}</span><span class="lbl">balance</span><span class="sp"></span><a class="lnk" href="#" onclick="return false">Add credits</a></div>
+    <div class="keyline">${key}</div></div>`;
+}
+
+function pageTile(){
+  const pg = S.page, t = pg.type ? TYPES[pg.type] : null;
+  let body;
+  if (!S.enabled) body = `<div class="lamp idle"><i></i>Switched off</div><span class="mut">Nothing is solved or spent while it is off.</span>`;
+  else if (pg.st==="idle") body = `<div class="lamp idle"><i></i>No captcha found</div>`;
+  else if (pg.st==="solving") body = `<div class="lamp warn"><i></i>Solving</div><span class="mut">${t.short} · 1 s so far${` · ${policyName()}`}</span>`;
+  else if (pg.st==="solved") body = `<div class="row"><div class="lamp good"><i></i>Solved</div><span class="sp"></span><a class="arrowbtn" href="#">↗</a></div><span class="mut">${t.short} · ${pg.prov} · ${pg.price} · 2.1 s${` · <span class="new">${policyName()}</span>`}</span>`;
+  else if (pg.st==="failed") body = `<div class="row"><div class="lamp bad"><i></i>Not solved</div><span class="sp"></span><a class="arrowbtn" href="#">↗</a></div><span class="mut">${t.short} · ${pg.why}</span>`;
+  else if (pg.st==="skipped") body = `<div class="lamp idle"><i></i>Found, not solved</div>
+      <div class="skipnote new"><span>${t.short} is switched off ${fileTypes()?"in config.json":"in Settings"}. Nothing was sent or charged.</span><span class="sp"></span>${fileTypes()?"":`<button class="lnk" data-enable="${pg.type}">Turn on</button>`}</div>`;
+  return `<div class="tile"><h3>${pg.host}</h3>${body}</div>`;
+}
+
+function recent(){
+  const items = S.recent.slice(0,3).map(r=>`<div class="ritem ${r.f?"f":""}"><i></i><span class="s" title="${r.h}">${r.h}</span><span class="d">${r.d}</span><span class="p">${r.p}<small>${r.t}</small></span></div>`).join("");
+  return `<div class="rec"><div class="head"><span>Recent solves</span><span class="sp"></span><a class="lnk" href="#" onclick="return false">All tasks ↗</a></div>${items}</div>`;
+}
+
+function mainView(){
+  return `${topBar()}<main class="pad">${acct()}${pageTile()}${recent()}</main>
+  <footer class="foot"><button class="route new" data-go="settings">${ROUTE}${policyName()} · ${typeCount()} of 6 types</button><span class="sp"></span>
+  <span>v0.3.0</span>${S.ks==="connection"?`<span>·</span><button class="plain">Disconnect</button>`:""}</footer>`;
+}
+
+function settingsView(){
+  const LOCK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const lp=filePolicy(), lt=fileTypes(), ep=effPolicy(), et=effTypes();
+  const pol = POLICIES.map(p=>{
+    const name = p.id===null ? `Key's setting <span class="badge">${cap(S.kp)}</span>` : p.n;
+    const sub = p.id===null ? `What this key has on safeconduct.ai: ${cap(S.kp)} today. Change it under Keys.` : p.s;
+    return `<label class="opt ${lp?"lockd":""}"><input type="radio" name="pol" value="${p.id??""}" ${ep===p.id?"checked":""} ${lp?"disabled":""}><span class="n">${name}</span><span></span><span class="s">${sub}</span></label>`;}).join("");
+  const typ = Object.entries(TYPES).map(([k,t])=>`<label class="opt ty ${et[k]?"":"offt"} ${lt?"lockd":""}"><input type="checkbox" data-type="${k}" ${et[k]?"checked":""} ${lt?"disabled":""} style="grid-row:1/3"><img class="ico" src="${t.ic}" alt=""><span class="n">${t.n}</span><span class="r">Token</span><span class="s">${t.s}</span></label>`).join("");
+  const lockline = w => `<div class="lockline">${LOCK}<span>Set in <code>config.json</code> (<code>${w}</code>). Change it there.</span></div>`;
+  return `<div class="sethead"><button class="iconbtn" data-go="main" aria-label="Back">←</button><b>Settings</b><span class="sp"></span><span class="mut">Saved in this browser</span></div>
+  <main class="pad new">
+    <div class="sec"><h4>Routing</h4><p class="hint">How SafeConduct picks a solver for this browser's captchas. It always skips solvers that fail too often on the site.</p>${lp?lockline('"policy"'):""}<div class="opts">${pol}</div></div>
+    <div class="sec"><h4>Captchas to solve</h4><p class="hint">Off: the captcha is still found and shown here, but not sent and not charged.</p>${lt?lockline('"types"'):""}<div class="opts">${typ}</div></div>
+    <div class="savedline">${S.saved?`<span>You changed settings here.</span><span class="sp"></span><button class="lnk" id="reset">Back to defaults</button>`:`<span>${lp||lt?"The rest are the defaults.":"All values are the defaults."}</span>`}</div>
+  </main>`;
+}
+
+function wire(P){
+  P.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.view=b.dataset.go;render();});
+  const sw=P.querySelector("#sw"); if(sw) sw.onchange=()=>{S.enabled=sw.checked;render();};
+  P.querySelectorAll("input[name=pol]").forEach(r=>r.onchange=()=>{S.policy=r.value||null;S.saved=true;render();});
+  P.querySelectorAll("input[data-type]").forEach(c=>c.onchange=()=>{S.types[c.dataset.type]=c.checked;S.saved=true;render();});
+  const rs=P.querySelector("#reset"); if(rs) rs.onclick=()=>{S.policy=null;S.types={rv2:true,rv2e:true,rv3:true,rv3e:true,hc:true,ts:true};S.saved=false;render();};
+  P.querySelectorAll("[data-enable]").forEach(b=>b.onclick=()=>{S.types[b.dataset.enable]=true;S.saved=true;S.page.st="idle";render();});
+}
+
+/* ---- the page and its note ---- */
+const note=document.getElementById("note");
+let hideT;
+function showNote(kind,title,sub){
+  clearTimeout(hideT);
+  const side = kind==="solving" ? '<span class="spin"></span>' : (kind==="bad"?CROSS:CHECK);
+  note.className = `scn ${kind} corner`;
+  note.innerHTML = `<div class="side">${side}</div><div class="txt"><b>${title}</b><small>${sub}</small></div><button class="x" aria-label="Close">×</button>${kind==="good"?'<span class="bar2"></span>':""}`;
+  note.querySelector(".x").onclick=()=>note.classList.add("hide");
+  if(kind==="good") hideT=setTimeout(()=>note.classList.add("hide"),4000);
+}
+function hideNote(){clearTimeout(hideT);note.classList.add("hide");}
+
+document.getElementById("ctype").onchange=updateCap;
+function updateCap(){
+  const t=document.getElementById("ctype").value;
+  document.getElementById("capname").textContent=TYPES[t].label;
+  document.getElementById("capvendor").textContent=TYPES[t].short;
+  document.getElementById("capbox").innerHTML="";
+}
+document.getElementById("run").onclick=()=>{
+  const t=document.getElementById("ctype").value, res=document.getElementById("cres").value;
+  hideNote(); updateCap();
+  S.page={host:"checkout.example-shop.com",st:"idle",type:t};
+  if(!S.enabled){render();return;}
+  if(!effTypes()[t]){S.page.st="skipped";render();return;}
+  S.page.st="solving"; render();
+  if(noteOn()) showNote("solving","Solving captcha…",`${TYPES[t].short} · SafeConduct`);
+  setTimeout(()=>{
+    if(res==="ok"){
+      const [prov,price]=(effPolicy()==="cheapest"?PROVIDERS_CHEAP:PROVIDERS)[t];
+      Object.assign(S.page,{st:"solved",prov,price});
+      document.getElementById("capbox").innerHTML="✓";
+      S.recent.unshift({h:"checkout.example-shop.com",d:`${TYPES[t].short} · ${prov}`,p:price,t:"just now"});
+      S.spent+=parseFloat(price.slice(1));
+      if(noteOn()) showNote("good","Captcha solved",`${TYPES[t].short} · ${prov} · 2.1 s`);
+    } else {
+      const why = res==="bal" ? "balance too low, not charged" : "no solver answered, not charged";
+      Object.assign(S.page,{st:"failed",why});
+      S.recent.unshift({h:"checkout.example-shop.com",d:`${TYPES[t].short} · not solved, not charged`,p:"—",t:"just now",f:true});
+      if(noteOn()) showNote("bad","Captcha not solved", res==="bal" ? 'Balance too low · <a href="#" onclick="return false">Add credits</a>' : "No solver answered · not charged");
+    }
+    render();
+  },1600);
+};
+
+/* ---- bar ---- */
+function seg(attr,key){document.querySelectorAll(`.bar [data-${attr}]`).forEach(b=>b.onclick=()=>{S[key]=b.dataset[attr];document.querySelectorAll(`.bar [data-${attr}]`).forEach(x=>x.classList.toggle("on",x===b));hideNote();render();});}
+seg("theme","theme"); seg("ks","ks"); seg("file","file"); seg("kp","kp"); seg("bal","bal");
+document.getElementById("marks").onclick=e=>{S.marks=!S.marks;e.target.classList.toggle("on",S.marks);render();};
+updateCap(); render();
+</script>
+</body></html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>hCaptcha in reCAPTCHA-compatible markup</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>hCaptcha in reCAPTCHA-compatible markup</h1>
+    <!-- A site that moved from reCAPTCHA to hCaptcha and kept its markup: hCaptcha renders class="g-recaptcha" too. -->
+    <script>
+      function onSolved(token) {
+        show("callback", token);
+      }
+    </script>
+    <form id="form"><div class="g-recaptcha" data-sitekey="10000000-aaaa-4bbb-8ccc-000000000004" data-callback="onSolved"></div></form>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <pre id="result"></pre>
+  </body>
+</html>

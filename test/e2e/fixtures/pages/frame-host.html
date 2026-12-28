@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A captcha inside a frame from another site</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>A captcha inside a frame from another site</h1>
+    <p>The form below is a frame from another origin.</p>
+    <script>
+      // The same server under another host name, so the frame is cross-origin.
+      var frame = document.createElement("iframe");
+      frame.id = "inner";
+      frame.width = "500";
+      frame.height = "300";
+      frame.src = "http://frames.localhost:" + location.port + "/pages/turnstile-explicit.html";
+      document.body.appendChild(frame);
+    </script>
+    <pre id="result"></pre>
+  </body>
+</html>

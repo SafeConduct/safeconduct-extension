@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A sitekey that is a template nobody filled in</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>A sitekey that is a template nobody filled in</h1>
+    <!-- The server-side template was never rendered: the sitekey is its placeholder. -->
+    <script>
+      function onSolved(token) {
+        show("callback", token);
+      }
+    </script>
+    <form id="form"><div class="h-captcha" data-sitekey="{{ hcaptcha_site_key }}" data-callback="onSolved"></div></form>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <pre id="result"></pre>
+  </body>
+</html>

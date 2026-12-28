@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>reCAPTCHA bound to a button</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>reCAPTCHA bound to a button</h1>
+    <script>
+      function onSubmit(token) {
+        show("callback", token);
+      }
+    </script>
+    <form id="form">
+      <button class="g-recaptcha" id="submit" data-sitekey="6LcTEST-v2-buttonxxxxxxxxxxxxxxxxxxxxxxx" data-callback="onSubmit">Submit</button>
+    </form>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <pre id="result"></pre>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+# Development tooling only. Two services from one image:
+#   extension-toolbox  has network access, for `npm ci`
+#   extension-offline  has no network at all: the build and every test run here
+name: safeconduct-dev
+
+x-toolbox: &toolbox
+  build:
+    context: docker
+    labels:
+      com.safeconduct.env: dev
+  image: safeconduct-dev/extension-toolbox:1.66.0
+  labels:
+    com.safeconduct.env: dev
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  working_dir: /work
+  volumes:
+    - .:/work
+  environment:
+    HOME: /tmp/home
+    npm_config_cache: /tmp/home/.npm
+    npm_config_update_notifier: "false"
+    PUPPETEER_SKIP_DOWNLOAD: "1"
+    CI: "${CI:-}"
+    # A development build: `make build DASHBOARD=... [API=...]` (see scripts/variant.ts).
+    DASHBOARD: "${DASHBOARD:-}"
+    API: "${API:-}"
+    # `make shots`: where the popup's screenshots go.
+    SHOTS: "${SHOTS:-}"
+  init: true
+  shm_size: 1gb
+  cpus: 2
+  mem_limit: 3g
+  pids_limit: 2048
+
+services:
+  extension-toolbox:
+    <<: *toolbox
+  extension-offline:
+    <<: *toolbox
+    network_mode: none
+
+networks:
+  default:
+    labels:
+      com.safeconduct.env: dev

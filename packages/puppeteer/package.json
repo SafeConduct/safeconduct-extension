@@ -1,0 +1,22 @@
+{
+  "name": "@safeconduct/puppeteer",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Start a browser with the SafeConduct extension from Puppeteer, and wait for its solves",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

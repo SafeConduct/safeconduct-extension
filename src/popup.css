@@ -1,0 +1,256 @@
+/* The popup, in the look of safeconduct.ai: its colours in a dark and a light theme
+   (the browser's setting chooses), and its typeface, Plus Jakarta Sans, which ships
+   in fonts/ under the SIL Open Font License. */
+
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 400; font-style: normal; font-display: block; src: url("fonts/plus-jakarta-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; font-style: normal; font-display: block; src: url("fonts/plus-jakarta-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; font-style: normal; font-display: block; src: url("fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; font-style: normal; font-display: block; src: url("fonts/plus-jakarta-sans-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  --b: #0c100d; --raised: #131814; --subtle: #1d221e; --line: #2b302c; --edge: #70736f;
+  --t: #f1f1ec; --t2: #c9ccc6; --tm: #989d98;
+  --act: #c8ff00; --onact: #0c100d; --swon: #f1f1ec; --knob: #131814; --idle: #7b807b;
+  --good: #34dfaa; --goodsoft: #10291f; --goodlamp: #00bf6f;
+  --warn: #f5b942; --warnsoft: #2e2410; --warnlamp: #f59e0b;
+  --bad: #ff6b86; --badsoft: #33161c; --badlamp: #ff2d55;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --b: #f4f4ef; --raised: #fbfbf8; --subtle: #f0f0ed; --line: #e1e1de; --edge: #979895;
+    --t: #0c100d; --t2: #343a35; --tm: #565c57;
+    --act: #0c100d; --onact: #f4f4ef; --swon: #0c100d; --knob: #fbfbf8; --idle: #7d837e;
+    --good: #0a6b41; --goodsoft: #d9eee2; --goodlamp: #0a9a5c;
+    --warn: #7a4f00; --warnsoft: #f6e8c8; --warnlamp: #b87400;
+    --bad: #b80f2a; --badsoft: #f9dde1; --badlamp: #e0243f;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--b); }
+body {
+  margin: 0; width: 360px; background: var(--b); color: var(--t);
+  font: 14px/1.45 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.sp { flex: 1; }
+
+.top { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.top .mark { width: 20px; height: 20px; color: var(--t); flex: none; }
+.top b { font-weight: 700; letter-spacing: -0.02em; font-size: 15px; }
+.power { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.power small { color: var(--t2); font-size: 12.5px; }
+.sw {
+  appearance: none; position: relative; width: 30px; height: 18px; margin: 0; flex: none;
+  border-radius: 999px; background: var(--idle); cursor: pointer; transition: background 0.12s;
+}
+.sw::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--raised); transition: left 0.12s;
+}
+.sw:checked { background: var(--swon); }
+.sw:checked::after { left: 14px; background: var(--knob); }
+
+.pad { padding: 14px; display: grid; gap: 12px; }
+h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--t); }
+h1.quiet { font-size: 16px; }
+p { margin: 0; color: var(--t2); font-size: 13.5px; }
+.mut { color: var(--tm); font-size: 12.5px; }
+
+a, button.link {
+  color: var(--t); text-decoration: underline; text-underline-offset: 2px; font-weight: 500; font-size: 13px;
+  font-family: inherit; background: none; border: 0; padding: 0; cursor: pointer; justify-self: start;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 6px 14px;
+  border-radius: 6px; border: 1px solid var(--edge); background: transparent; color: var(--t);
+  font-family: inherit; font-weight: 500; font-size: 14px; line-height: 1.45; text-decoration: none; cursor: pointer;
+}
+.btn.pri { background: var(--act); border-color: var(--act); color: var(--onact); }
+.btn.full { width: 100%; min-height: 36px; }
+.btn.sm { min-height: 28px; padding: 3px 12px; font-size: 13px; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: var(--b); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+
+.tile { border: 1px solid var(--line); border-radius: 8px; background: var(--raised); padding: 12px; display: grid; gap: 6px; }
+.row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.num { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* The account (0.3): the balance on one line, the key under it. Smaller than the page's
+   tile: while solving, the page matters more than the money. */
+.acct { border: 1px solid var(--line); border-radius: 8px; background: var(--raised); padding: 8px 12px; display: grid; gap: 1px; }
+.acct .num { font-size: 17px; }
+.acct .row > .mut { margin-left: -2px; }
+.acct .row a { font-size: 12.5px; }
+.keyline { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12.5px; color: var(--tm); }
+.keyline .key { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.keyline .key b { font-weight: 600; color: var(--t2); }
+.keyline .spent { flex: none; font-variant-numeric: tabular-nums; cursor: help; }
+.keyline a { flex: none; display: inline-flex; align-items: center; min-height: 24px; font-size: 12.5px; color: var(--t2); }
+.keyline a:hover, .keyline a:focus-visible { color: var(--t); }
+
+/* The gear: Settings. A dot when something was changed there. */
+.gear {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; flex: none;
+  border: 1px solid transparent; border-radius: 7px; background: none; color: var(--t2); cursor: pointer;
+}
+.gear svg { width: 16px; height: 16px; }
+.gear:hover, .gear[aria-expanded="true"] { background: var(--subtle); border-color: var(--line); color: var(--t); }
+.gear.dot::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--act); }
+
+/* A captcha found whose type is switched off. */
+.skipnote { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--t2); background: var(--subtle); border-radius: 6px; padding: 7px 9px; }
+.skipnote button.link { flex: none; font-size: 12.5px; min-height: 24px; }
+
+/* Settings: a head with the way back, then Routing and the captcha types, each a list
+   in a box; what config.json sets is shown, locked, with a line that says so. */
+.sethead { display: flex; align-items: center; gap: 8px; }
+.back {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; flex: none;
+  border: 1px solid var(--line); border-radius: 7px; background: none; color: var(--t2); cursor: pointer; font-family: inherit;
+}
+.back::before { content: "\2190"; font-size: 14px; line-height: 1; }
+.back:hover { color: var(--t); background: var(--subtle); }
+.sec { display: grid; gap: 7px; }
+.sec h2 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tm); }
+.sec .hint { font-size: 12.5px; color: var(--tm); }
+.opts { border: 1px solid var(--line); border-radius: 8px; background: var(--raised); overflow: hidden; }
+.opt { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); cursor: pointer; }
+.opt:first-child { border-top: 0; }
+.opt:hover { background: var(--subtle); }
+.opt input { margin: 0; width: 15px; height: 15px; accent-color: var(--t); grid-row: 1 / span 2; }
+.opt .n { font-size: 13.5px; font-weight: 600; grid-column: 2; }
+.opt .s { grid-column: 2 / 4; font-size: 12px; color: var(--tm); }
+.opt .r { grid-column: 3; grid-row: 1; font-size: 11.5px; color: var(--tm); }
+.opt.ty { grid-template-columns: 16px 24px minmax(0, 1fr) auto; }
+.opt.ty .ico { grid-column: 2; grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 6px; object-fit: contain; }
+.opt.ty .n { grid-column: 3; }
+.opt.ty .s { grid-column: 3 / 5; }
+.opt.ty .r { grid-column: 4; }
+.opt.off .n { color: var(--tm); }
+.opt.off .ico { opacity: 0.45; filter: grayscale(1); }
+.opt.locked { cursor: default; opacity: 0.7; }
+.opt.locked:hover { background: none; }
+.badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 5px; background: var(--subtle); color: var(--t2); font-size: 11px; font-weight: 600; line-height: 1.6; vertical-align: 1px; }
+.lockline { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--warn); background: var(--warnsoft); border-radius: 6px; padding: 6px 9px; }
+.lockline i { width: 9px; height: 10px; flex: none; border: 1.5px solid currentColor; border-radius: 2px; position: relative; top: 2px; }
+.lockline i::before { content: ""; position: absolute; left: 0; top: -6px; width: 4px; height: 5px; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 4px 4px 0 0; }
+.saved { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--tm); }
+.saved button.link { font-size: 12.5px; min-height: 24px; }
+.site { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.lamp { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--t2); }
+.lamp i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--tm); flex: none; }
+.lamp.good { color: var(--good); } .lamp.good i { background: var(--goodlamp); border: 0; }
+.lamp.warn { color: var(--warn); } .lamp.warn i { background: var(--warnlamp); border: 0; }
+.lamp.bad { color: var(--bad); } .lamp.bad i { background: var(--badlamp); border: 0; }
+
+/* A solve that failed: beside the word, whether it was charged; under it, why in plain
+   words, what to do, and the solvers its task tried. */
+.lamp { white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.ok { background: var(--subtle); color: var(--t2); }
+.chip.warn { background: var(--warnsoft); color: var(--warn); }
+.why { font-weight: 500; font-size: 13.5px; color: var(--t); }
+.tried { display: grid; gap: 3px; margin-top: 2px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 12.5px; }
+.tried .r { display: flex; gap: 6px; align-items: baseline; color: var(--t2); min-width: 0; }
+.tried .r b { font-weight: 600; color: var(--t); }
+.tried .r .t { margin-left: auto; color: var(--tm); font-variant-numeric: tabular-nums; }
+
+/* The recent solves. A line is two rows of text that never wrap: a dot, the site and
+   the price; under them the type with the solver, and how long ago. A line with a
+   task is a link to its receipt on the site. */
+#recent { display: grid; gap: 1px; }
+#recent .head { min-height: 24px; }
+#recent .head a { display: inline-flex; align-items: center; min-height: 24px; font-size: 12.5px; color: var(--t2); }
+#recent .head a:hover { color: var(--t); }
+.item {
+  display: grid; grid-template-columns: 8px minmax(0, 1fr) auto 24px; gap: 1px 8px; align-items: center;
+  margin: 0 -8px; padding: 4px 8px; border-radius: 6px;
+  font-size: 13px; line-height: 1.35; font-weight: 400; color: var(--t); text-decoration: none; justify-self: stretch;
+}
+a.item:hover, a.item:focus-visible { background: var(--subtle); }
+.item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item .dot { width: 8px; height: 8px; border-radius: 50%; }
+.item .dot.good { background: var(--goodlamp); }
+.item .dot.bad { background: var(--badlamp); }
+.item .dot.warn { background: var(--warnlamp); }
+.item .a { font-weight: 500; }
+.item .b { grid-column: 2; color: var(--tm); font-size: 12.5px; }
+.item .b.bad { color: var(--bad); }
+.item .b.warn { color: var(--warn); }
+/* The price one step quieter than the site: the eye should land on the name. */
+.item .c { text-align: right; font-variant-numeric: tabular-nums; color: var(--t2); }
+/* Words about the charge where a price would be: smaller, and amber when it is not known yet. */
+.item .c.mut { color: var(--tm); font-size: 12.5px; }
+.item .c.warn { color: var(--warn); font-size: 12.5px; }
+.item .w { text-align: right; color: var(--tm); font-size: 12.5px; }
+/* The mark of a line that opens its task, in a column every line keeps (so the prices
+   end at the same place with or without it). */
+.item .go { grid-column: 4; grid-row: 1 / span 2; }
+
+/* A small square button with an arrow: this leaves the popup for the task's page on the
+   site. A link of its own beside the page's result; on a recent line a mark, the line
+   being the link. The arrow is drawn here, so it is not among the popup's words. */
+.go {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; flex: none; justify-self: end;
+  border: 1px solid var(--line); border-radius: 6px; color: var(--t2); text-decoration: none; font-style: normal;
+}
+.go::before { content: "\2197"; font-size: 13px; line-height: 1; font-weight: 500; }
+a.go:hover, a.go:focus-visible, a.item:hover .go, a.item:focus-visible .go { color: var(--t); border-color: var(--edge); background: var(--subtle); }
+
+.note { border-radius: 6px; padding: 12px; font-size: 13px; display: grid; gap: 6px; justify-items: start; }
+.note b { font-weight: 600; font-size: 13.5px; }
+.note.bad { background: var(--badsoft); color: var(--bad); }
+.note.warn { background: var(--warnsoft); color: var(--warn); }
+
+/* The footer: whose key and what it spent today, with the link to Keys; under it,
+   quieter, the version and Disconnect. Every link is at least 24 px tall. */
+/* It stays at the bottom edge when the popup is taller than the browser lets it be,
+   so the question Disconnect asks is never below the fold. */
+.foot { position: sticky; bottom: 0; background: var(--b); padding: 5px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--tm); }
+.frow { display: flex; align-items: center; gap: 6px; min-height: 24px; min-width: 0; }
+.foot a, .foot button.link { flex: none; display: inline-flex; align-items: center; min-height: 24px; font-size: 12.5px; }
+.foot .sub { font-size: 12px; }
+.foot button.link.sub { font-size: 12px; font-weight: 400; color: var(--tm); text-decoration: none; }
+.foot button.link.sub:hover, .foot button.link.sub:focus-visible { color: var(--bad); text-decoration: underline; }
+/* What routing is in force; it opens Settings. */
+.route {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; min-width: 0; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 12.5px; color: var(--t2); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.route::before { content: ""; width: 11px; height: 9px; flex: none; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; box-shadow: inset 0 3.5px 0 -2px currentColor; }
+.route:hover, .route:focus-visible { color: var(--t); text-decoration: underline; text-underline-offset: 2px; }
+.confirm { display: grid; gap: 4px; padding: 6px 0; font-size: 13px; color: var(--t2); }
+.confirm b { font-weight: 600; font-size: 13.5px; color: var(--t); }
+.confirm .frow { gap: 8px; margin-top: 4px; }
+
+/* The sitekey finder: one block per captcha of the page. Its type, the sitekey in a
+   fixed-width face (it breaks its line rather than widen the popup) with a button
+   that copies it, a note where there is something to know, and a link that copies
+   the request for the API. On the screens with the page's tile the list is folded
+   into that tile, behind a button beside the site's name; elsewhere it is a tile. */
+#found { display: grid; gap: 8px; min-width: 0; }
+#status #found { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cap { display: grid; gap: 4px; min-width: 0; }
+.cap + .cap { padding-top: 8px; border-top: 1px solid var(--line); }
+.cap .kind { font-weight: 600; font-size: 13.5px; }
+/* Forty characters fit the tile's width; a longer text breaks where the line ends. */
+.cap .sk {
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--t2);
+  word-break: break-all; min-width: 0; user-select: all;
+}
+.cap .row { gap: 12px; margin-top: 2px; }
+.cap button.link { display: inline-flex; align-items: center; min-height: 24px; color: var(--t2); }
+.cap button.link:hover, .cap button.link:focus-visible { color: var(--t); }
+/* The button that unfolds the list: 24 px tall to hit, without making its row taller.
+   Its arrow is drawn here, so it is not among the popup's words, and is not underlined. */
+.row > .site { min-width: 0; }
+button.link.tog { flex: none; height: 24px; line-height: 24px; margin-block: -2px; font-size: 12.5px; color: var(--t2); white-space: nowrap; }
+button.link.tog:hover, button.link.tog:focus-visible { color: var(--t); }
+.tog::after { content: "\25BE"; display: inline-block; margin-left: 4px; font-size: 11px; text-decoration: none; }
+.tog[aria-expanded="true"]::after { content: "\25B4"; }

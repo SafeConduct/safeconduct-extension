@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sitekeys in the page's code, no widget yet</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+    <!-- Like a shop that shows its captcha only on the login: the sitekeys are here from the start. -->
+    <script>
+      (function () {
+        const SITE_KEY = "0x4AAAAAAATESTincode00";
+        window.openLogin = function () {
+          show("login", SITE_KEY);
+        };
+      })();
+    </script>
+    <script type="application/json" id="settings">
+      { "recaptchaSiteKey": "6LcTEST-in-codexxxxxxxxxxxxxxxxxxxxxxxxx", "locale": "en" }
+    </script>
+  </head>
+  <body>
+    <h1>Sitekeys in the page's code, no widget yet</h1>
+    <button id="login" onclick="openLogin()">Log in</button>
+    <pre id="result"></pre>
+  </body>
+</html>

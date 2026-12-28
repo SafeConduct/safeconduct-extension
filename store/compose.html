@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+/*FONTS*/
+:root{--b:#0c100d;--raised:#131814;--subtle:#1d221e;--line:#2b302c;--t:#f1f1ec;--t2:#c9ccc6;--tm:#989d98;--act:#c8ff00;--good:#34dfaa}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--b);color:var(--t);font-family:"Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+.f{display:none;position:relative;overflow:hidden;background:
+  radial-gradient(900px 500px at 85% 15%,rgba(200,255,0,.07),transparent 60%),
+  radial-gradient(700px 500px at 10% 100%,rgba(52,223,170,.05),transparent 60%),var(--b)}
+.f.on{display:block}
+#promo-small-440x280.on{display:flex}
+.shot{width:1280px;height:800px;display:none;grid-template-columns:500px 1fr;align-items:center;padding:0 72px;gap:40px}
+.shot.on{display:grid}
+.eyebrow{display:flex;align-items:center;gap:10px;font:600 14px/1 "Plus Jakarta Sans";letter-spacing:.1em;text-transform:uppercase;color:var(--act);margin-bottom:22px}
+.eyebrow svg{width:22px;height:22px;color:var(--t)}
+h1{margin:0 0 20px;font-size:50px;line-height:1.08;font-weight:700;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--act)}
+p.l{margin:0;font-size:20px;line-height:1.5;color:var(--t2);max-width:440px}
+ul.pts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+ul.pts li{display:flex;gap:12px;align-items:flex-start;font-size:17px;color:var(--t2)}
+ul.pts li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--act);margin-top:9px}
+.vis{position:relative;height:100%;display:flex;align-items:center;justify-content:center}
+.pop{width:360px;border-radius:14px;overflow:hidden;border:1px solid #3a403b;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.02)}
+.pop img{display:block;width:360px}
+.crop{overflow:hidden}
+/* a browser window */
+.win{position:absolute;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1c1c1c}
+.win .bar{height:40px;background:#e8e8ea;display:flex;align-items:center;gap:8px;padding:0 14px}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c9c9cc}
+.win .bar span{margin-left:14px;flex:1;background:#fff;border-radius:7px;font-size:12.5px;color:#555;padding:5px 12px}
+.win .bar .ext{flex:none;width:24px;height:24px;border-radius:6px;background:#121711;display:grid;place-items:center;color:#eceee8;margin-left:8px;position:relative}
+.win .bar .ext svg{width:16px;height:16px}
+.win .bar .ext::after{content:"";position:absolute;right:-2px;bottom:-2px;width:8px;height:8px;border-radius:50%;background:#00bf6f;border:2px solid #e8e8ea}
+.pg{padding:30px 36px}
+.pg h2{margin:0 0 4px;font-size:24px}
+.pg .sub{color:#666;font-size:14px;margin-bottom:18px}
+.pg label{display:block;font-size:13px;color:#333;margin:12px 0 5px}
+.pg .in{height:38px;border:1px solid #c4c4c4;border-radius:7px;padding:9px 12px;font-size:14px;color:#333}
+.cap{margin:20px 0 14px;width:304px;height:78px;border:1px solid #d3d3d3;border-radius:4px;background:#f9f9f9;display:flex;align-items:center;gap:12px;padding:0 14px;font-size:14px;position:relative}
+.cap .bx{width:28px;height:28px;border:2px solid #c1c1c1;border-radius:3px;background:#fff;display:grid;place-items:center;color:#0a9a5c;font-weight:800;font-size:18px}
+.cap img{position:absolute;right:12px;top:14px;width:30px}
+.cap small{position:absolute;right:8px;bottom:6px;font-size:9px;color:#888}
+.btn{display:inline-block;background:#1a56db;color:#fff;border-radius:8px;padding:10px 22px;font-size:15px;font-weight:600}
+/* the extension's note, as src/note.ts draws it */
+.note{position:absolute;display:flex;align-items:stretch;min-width:280px;border-radius:10px;overflow:hidden;background:#131814;color:#f1f1ec;border:1px solid #2b302c;box-shadow:0 8px 28px rgba(0,0,0,.28);font:500 14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.note .side{display:grid;place-items:center;width:44px;background:#c8ff00;color:#0c100d}
+.note .side svg{width:22px;height:22px}
+.note .txt{padding:10px 14px;display:grid;gap:2px;flex:1}
+.note .txt b{font-size:15px;font-weight:700}
+.note .txt small{color:#b5bab5;font-size:12.5px;font-weight:400}
+.note .x{color:#989d98;padding:0 13px;font-size:19px;display:grid;place-items:center}
+.note .pb{position:absolute;left:44px;right:30%;bottom:0;height:2px;background:#c8ff00}
+/* code */
+.code{background:#0f1410;border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden;width:620px}
+.code .hd{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--tm);font:500 13px "Plus Jakarta Sans"}
+.code .hd i{width:10px;height:10px;border-radius:50%;background:#2f352f}
+.code .hd span{margin-left:8px}
+.code pre{margin:0;padding:18px 22px;font:14.5px/1.65 ui-monospace,"DejaVu Sans Mono",Menlo,monospace;color:#d9ddd6;white-space:pre}
+.k{color:#c8ff00}.s{color:#34dfaa}.c{color:#7d837e}.n{color:#f5b942}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--raised);border-radius:999px;padding:7px 14px 7px 8px;font-size:15px;color:var(--t2)}
+.chip img{width:22px;height:22px;border-radius:5px}
+/* routing diagram */
+.route{width:640px;display:grid;gap:14px}
+.rrow{display:flex;align-items:center;gap:14px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.rrow .nm{font-weight:700;font-size:17px;width:180px}
+.rrow .bar2{flex:1;height:10px;border-radius:99px;background:var(--subtle);position:relative;overflow:hidden}
+.rrow .bar2 b{position:absolute;inset:0 auto 0 0;background:var(--good);border-radius:99px}
+.rrow .pr{width:110px;text-align:right;color:var(--t2);font-variant-numeric:tabular-nums}
+.rrow.win2{border-color:#c8ff00;box-shadow:0 0 0 1px #c8ff00 inset}
+.rrow .tag{font:600 11px "Plus Jakarta Sans";letter-spacing:.06em;text-transform:uppercase;color:#0c100d;background:#c8ff00;border-radius:5px;padding:2px 7px;margin-left:8px}
+.wallet{display:flex;align-items:center;gap:16px;background:var(--raised);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:8px}
+.wallet .num{font-size:34px;font-weight:700;letter-spacing:-.02em}
+.wallet .lb{color:var(--tm)}
+</style></head>
+<body>
+
+<!-- 1: it solves, and says so -->
+<section class="f shot" id="screenshot-1-solves">
+  <div>
+    <div class="eyebrow"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg>SafeConduct Captcha Solver</div>
+    <h1>Captchas solved <em>while you browse</em></h1>
+    <p class="l">reCAPTCHA, hCaptcha and Cloudflare Turnstile are solved on the page and the token goes in for you. A note in the corner tells you when it is done.</p>
+  </div>
+  <div class="vis">
+    <div class="win" style="left:0;top:110px;width:640px;height:520px">
+      <div class="bar"><i></i><i></i><i></i><span>tickets.example-events.com/checkout</span><div class="ext"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg></div></div>
+      <div class="pg">
+        <h2>Checkout</h2><div class="sub">2 tickets · Saturday</div>
+        <label>Email</label><div class="in">me@example.com</div>
+        <div class="cap"><span class="bx">✓</span><span>I'm not a robot</span><img src="%PARTS%/../../assets/type-recaptcha.png"><small>reCAPTCHA</small></div>
+        <span class="btn">Pay now</span>
+      </div>
+      <div class="note" style="right:18px;bottom:18px">
+        <div class="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div class="txt"><b>Captcha solved</b><small>reCAPTCHA v2 · SolveCaptcha · 2.1 s</small></div><div class="x">×</div><span class="pb"></span>
+      </div>
+    </div>
+    <div class="pop crop" style="position:absolute;right:-10px;top:40px;height:470px"><img src="%PARTS%/popup-solved.png"></div>
+  </div>
+</section>
+
+<!-- 2: routing -->
+<section class="f shot" id="screenshot-2-routing">
+  <div>
+    <div class="eyebrow"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg>Routing</div>
+    <h1>The <em>right solver</em> for each site</h1>
+    <p class="l">SafeConduct sends every captcha to a solver that works on that site. Pick how it chooses, right in the popup.</p>
+    <ul class="pts"><li>Balanced: price, speed and success</li><li>Cheapest or Fastest when you need it</li><li>Or keep your key's own setting</li></ul>
+  </div>
+  <div class="vis"><div class="pop crop" style="height:496px"><img src="%PARTS%/popup-settings.png"></div></div>
+</section>
+
+<!-- 3: types -->
+<section class="f shot" id="screenshot-3-types">
+  <div>
+    <div class="eyebrow"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg>Your choice</div>
+    <h1>Solve only <em>what you want</em></h1>
+    <p class="l">Switch each captcha type on or off. A type that is off is still found and shown, but nothing is sent and nothing is charged.</p>
+    <div class="chips">
+      <span class="chip"><img src="%PARTS%/../../assets/type-recaptcha.png">reCAPTCHA v2 &amp; v3</span>
+      <span class="chip"><img src="%PARTS%/../../assets/type-recaptcha.png">Enterprise</span>
+      <span class="chip"><img src="%PARTS%/../../assets/type-hcaptcha.png">hCaptcha</span>
+      <span class="chip"><img src="%PARTS%/../../assets/type-turnstile.png">Turnstile</span>
+    </div>
+  </div>
+  <div class="vis">
+    <div class="pop" style="position:absolute;left:0;top:80px"><img src="%PARTS%/popup-types.png"></div>
+    <div class="pop crop" style="position:absolute;right:0;bottom:90px;height:196px;width:330px"><img src="%PARTS%/popup-skipped.png" style="width:330px;margin-top:-118px"></div>
+  </div>
+</section>
+
+<!-- 4: scripts and agents -->
+<section class="f shot" id="screenshot-4-scripts">
+  <div>
+    <div class="eyebrow"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg>For automation</div>
+    <h1>Made for <em>scripts and AI agents</em></h1>
+    <p class="l">Works in Playwright, Puppeteer, Selenium and agent browsers. Put your key in config.json and wait for one signal on the page.</p>
+  </div>
+  <div class="vis" style="flex-direction:column;gap:18px;align-items:flex-start">
+    <div class="code"><div class="hd"><i></i><i></i><i></i><span>config.json</span></div>
+<pre>{
+  <span class="k">"apiKey"</span>: <span class="s">"sy_live_…"</span>,
+  <span class="k">"policy"</span>: <span class="s">"fastest"</span>,
+  <span class="k">"types"</span>: [<span class="s">"recaptcha_v2"</span>, <span class="s">"turnstile"</span>]
+}</pre></div>
+    <div class="code"><div class="hd"><i></i><i></i><i></i><span>your script</span></div>
+<pre><span class="c">// the token is already in the page; just wait for it</span>
+<span class="k">await</span> page.goto(<span class="s">"https://example.com/login"</span>);
+<span class="k">await</span> page.waitForSelector(<span class="s">'html[data-safeconduct="solved"]'</span>);
+<span class="k">await</span> page.click(<span class="s">"#submit"</span>);</pre></div>
+  </div>
+</section>
+
+<!-- 5: one balance, many solvers -->
+<section class="f shot" id="screenshot-5-one-balance">
+  <div>
+    <div class="eyebrow"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg>One account</div>
+    <h1>One balance, <em>many solvers</em></h1>
+    <p class="l">No account with each provider. Connect once, pay from one balance, and see who solved each captcha and what it cost.</p>
+    <ul class="pts"><li>Connect your account in one click: no key to copy</li><li>Charged only when a captcha is solved</li><li>A daily limit per browser</li></ul>
+  </div>
+  <div class="vis" style="flex-direction:column;align-items:stretch;justify-content:center">
+    <div class="route">
+      <div class="wallet"><span class="num">$24.80</span><span class="lb">one balance</span></div>
+      <div class="rrow win2"><span class="nm">Solver A<span class="tag">chosen</span></span><span class="bar2"><b style="width:94%"></b></span><span class="pr">works here</span></div>
+      <div class="rrow"><span class="nm">Solver B</span><span class="bar2"><b style="width:86%"></b></span><span class="pr">backup</span></div>
+      <div class="rrow"><span class="nm">Solver C</span><span class="bar2"><b style="width:71%"></b></span><span class="pr"></span></div>
+      <div class="rrow"><span class="nm">Solver D</span><span class="bar2"><b style="width:52%"></b></span><span class="pr"></span></div>
+      <p style="margin:6px 0 0;color:#7d837e;font-size:13px">Illustration: how solvers might rank on one site. The ranking is different for each site.</p>
+    </div>
+  </div>
+</section>
+
+<!-- small promo tile 440x280 -->
+<section class="f" id="promo-small-440x280" style="width:440px;height:280px;padding:0 34px;flex-direction:column;justify-content:center">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div style="width:48px;height:48px;border-radius:12px;background:#121711;border:1px solid #2b302c;display:grid;place-items:center;color:#eceee8"><svg viewBox="0 0 240 240" style="width:34px;height:34px"><path fill="currentColor" d="%MARK%"/></svg></div>
+    <b style="font-size:24px;letter-spacing:-.02em">SafeConduct</b>
+  </div>
+  <div style="margin-top:26px;font-size:30px;font-weight:700;line-height:1.12;letter-spacing:-.02em">Captcha solver<br><span style="color:#c8ff00">for any browser</span></div>
+  <div style="margin-top:16px;display:flex;gap:8px;align-items:center;color:#c9ccc6;font-size:14px">
+    <img src="%PARTS%/../../assets/type-recaptcha.png" style="width:20px"><img src="%PARTS%/../../assets/type-hcaptcha.png" style="width:20px;border-radius:4px"><img src="%PARTS%/../../assets/type-turnstile.png" style="width:20px;border-radius:4px">
+    <span style="margin-left:4px">reCAPTCHA · hCaptcha · Turnstile</span>
+  </div>
+</section>
+
+<!-- marquee 1400x560 -->
+<section class="f" id="promo-marquee-1400x560" style="width:1400px;height:560px">
+  <div style="position:absolute;left:80px;top:0;bottom:0;width:620px;display:flex;flex-direction:column;justify-content:center">
+    <div class="eyebrow"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg>SafeConduct</div>
+    <h1 style="font-size:56px">Captchas solved.<br><em>One balance, many solvers.</em></h1>
+    <p class="l" style="max-width:540px">reCAPTCHA, hCaptcha and Turnstile, routed to the solver that works on each site. For people and for automated browsers.</p>
+  </div>
+  <div class="win" style="left:760px;top:70px;width:560px;height:440px">
+    <div class="bar"><i></i><i></i><i></i><span>checkout.example-shop.com</span><div class="ext"><svg viewBox="0 0 240 240"><path fill="currentColor" d="%MARK%"/></svg></div></div>
+    <div class="pg">
+      <h2>Sign in</h2><div class="sub">Welcome back</div>
+      <label>Email</label><div class="in">me@example.com</div>
+      <div class="cap" style="width:300px"><span class="bx">✓</span><span>Verify you are human</span><img src="%PARTS%/../../assets/type-turnstile.png" style="width:28px;border-radius:5px"></div>
+      <span class="btn">Continue</span>
+    </div>
+    <div class="note" style="right:16px;bottom:16px">
+      <div class="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <div class="txt"><b>Captcha solved</b><small>Turnstile · DraxonCloud · 1.8 s</small></div><div class="x">×</div><span class="pb"></span>
+    </div>
+  </div>
+</section>
+
+<script>
+const el = document.getElementById(location.hash.slice(1));
+if (el) el.classList.add("on");
+</script>
+</body></html>

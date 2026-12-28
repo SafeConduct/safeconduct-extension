@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>hCaptcha, explicit render with a callback</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>hCaptcha, explicit render with a callback</h1>
+    <form id="form"><div id="box"></div></form>
+    <script>
+      function onLoad() {
+        window.widgetId = hcaptcha.render("box", {
+          sitekey: "10000000-aaaa-4bbb-8ccc-000000000001",
+          callback: function (token) {
+            show("callback", token);
+            show("getResponse", hcaptcha.getResponse(window.widgetId));
+          },
+        });
+      }
+    </script>
+    <script src="https://js.hcaptcha.com/1/api.js?onload=onLoad&render=explicit" async defer></script>
+    <pre id="result"></pre>
+  </body>
+</html>

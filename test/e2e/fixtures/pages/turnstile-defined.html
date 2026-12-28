@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A vendor API put on window with Object.defineProperty</title>
+    <script>
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>A vendor API put on window with Object.defineProperty</h1>
+    <form id="form">
+      <div id="box"></div>
+      <button type="button" id="render">Show the captcha</button>
+    </form>
+    <pre id="result"></pre>
+    <!-- A vendor script that never assigns to window.turnstile: it defines the
+         property, and the object's methods, with Object.defineProperty. That
+         replaces any accessor that was on window before. -->
+    <script>
+      (function () {
+        var api = {};
+        Object.defineProperty(api, "render", {
+          configurable: true,
+          writable: true,
+          value: function (container, params) {
+            var el = document.querySelector(container);
+            var field = document.createElement("input");
+            field.type = "hidden";
+            field.name = "cf-turnstile-response";
+            el.replaceChildren(field);
+            return "cf-chl-widget-defined";
+          },
+        });
+        Object.defineProperty(window, "turnstile", { configurable: true, writable: true, value: api });
+      })();
+
+      document.getElementById("render").addEventListener("click", function () {
+        turnstile.render("#box", {
+          sitekey: "0x4AAAAAAATESTdefined",
+          callback: function (token) {
+            show("callback", token);
+          },
+        });
+      });
+      show("ready", "yes");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+name: release
+
+# Every merge to main builds the extension, runs every check and publishes the zip, so
+#   https://github.com/SafeConduct/safeconduct-extension/releases/latest/download/safeconduct-extension.zip
+# is always what main has. A version's first build is v0.2.5; a later merge that did not raise the
+# version is v0.2.5-build.<run>, so a published zip is never replaced and always has its own source.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"] # words only: the extension is the same
+  workflow_dispatch:
+
+permissions:
+  contents: write # creates the tag and the release
+
+# One at a time, so two merges cannot publish in the wrong order.
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Type-check, unit tests, end-to-end tests, release zips
+        run: make check
+      # Both zips; the one ending in -store.zip is for the Chrome Web Store.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: safeconduct-extension
+          path: release/*.zip
+          if-no-files-found: error
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/publish.sh

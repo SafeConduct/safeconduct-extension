@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>reCAPTCHA v2 invisible: execute() on submit</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>reCAPTCHA v2 invisible: execute() on submit</h1>
+    <form id="form">
+      <div id="box"></div>
+      <button type="submit" id="submit">Sign in</button>
+    </form>
+    <script>
+      function onLoad() {
+        var id = grecaptcha.render("box", {
+          sitekey: "6LcTEST-v2-invisiblexxxxxxxxxxxxxxxxxxxx",
+          size: "invisible",
+          callback: function (token) {
+            show("callback", token);
+          },
+        });
+        document.getElementById("form").addEventListener("submit", function (e) {
+          e.preventDefault();
+          show("submit", "execute");
+          grecaptcha.execute(id);
+        });
+        show("ready", "yes");
+      }
+    </script>
+    <script src="https://www.google.com/recaptcha/api.js?onload=onLoad&render=explicit" async defer></script>
+    <pre id="result"></pre>
+  </body>
+</html>

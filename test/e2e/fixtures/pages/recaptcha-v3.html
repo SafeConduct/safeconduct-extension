@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>reCAPTCHA v3: execute() returns a promise</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>reCAPTCHA v3: execute() returns a promise</h1>
+    <button id="go">Log in</button>
+    <script src="https://www.google.com/recaptcha/api.js?render=6LcTEST-v3xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"></script>
+    <script>
+      document.getElementById("go").addEventListener("click", function () {
+        grecaptcha.ready(function () {
+          grecaptcha.execute("6LcTEST-v3xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", { action: "login" }).then(function (token) {
+            show("promise", token);
+          });
+        });
+      });
+    </script>
+    <pre id="result"></pre>
+  </body>
+</html>

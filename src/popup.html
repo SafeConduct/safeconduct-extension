@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark light" />
+    <title>SafeConduct Captcha Solver</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <!-- The build puts the mark's outline here, from src/icons/mark-tile.svg. -->
+      <svg class="mark" viewBox="0 0 240 240" aria-hidden="true"><path fill="currentColor" d="%MARK%" /></svg>
+      <b>SafeConduct</b>
+      <span class="sp"></span>
+      <!-- Settings: the policy and the captcha types. A dot when something was changed there. -->
+      <button type="button" class="gear" id="gear" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <label class="power" id="power" hidden>
+        <small id="power-word">On</small>
+        <input type="checkbox" role="switch" class="sw" id="switch" aria-label="Solve captchas" />
+      </label>
+    </header>
+    <main class="pad" id="main"></main>
+    <footer class="foot" id="foot" hidden>
+      <!-- What routing is in force (it opens Settings); the version and Disconnect. -->
+      <div class="frow" id="foot-main">
+        <button type="button" class="route" id="routing"></button>
+        <span class="sp"></span>
+        <span class="sub" id="version"></span>
+        <button type="button" class="link sub" id="disconnect"></button>
+      </div>
+      <!-- Disconnect asks once, here, in the footer's place. -->
+      <div class="confirm" id="confirm" role="alertdialog" aria-modal="false" aria-labelledby="confirm-h" aria-describedby="confirm-p" hidden>
+        <b id="confirm-h"></b>
+        <span id="confirm-p"></span>
+        <div class="frow">
+          <span class="sp"></span>
+          <button type="button" class="btn sm" id="disconnect-no"></button>
+          <button type="button" class="btn sm danger" id="disconnect-yes"></button>
+        </div>
+      </div>
+    </footer>
+    <script src="popup.js"></script>
+  </body>
+</html>

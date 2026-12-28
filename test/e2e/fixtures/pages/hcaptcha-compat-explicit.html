@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>hCaptcha rendered through the grecaptcha name</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>hCaptcha rendered through the grecaptcha name</h1>
+    <!-- The same, with the JavaScript API: with hCaptcha loaded, grecaptcha is another name for hcaptcha. -->
+    <form id="form"><div id="box"></div></form>
+    <script>
+      function onLoad() {
+        window.widgetId = grecaptcha.render("box", {
+          sitekey: "10000000-aaaa-4bbb-8ccc-000000000005",
+          callback: function (token) {
+            show("callback", token);
+            show("grecaptcha.getResponse", grecaptcha.getResponse(window.widgetId));
+            show("hcaptcha.getResponse", hcaptcha.getResponse(window.widgetId));
+          },
+        });
+      }
+    </script>
+    <script src="https://js.hcaptcha.com/1/api.js?onload=onLoad&render=explicit" async defer></script>
+    <pre id="result"></pre>
+  </body>
+</html>

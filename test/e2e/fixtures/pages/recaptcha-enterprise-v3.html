@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>reCAPTCHA Enterprise (score): grecaptcha.enterprise.execute()</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>reCAPTCHA Enterprise (score): grecaptcha.enterprise.execute()</h1>
+    <button id="go">Log in</button>
+    <script src="https://www.google.com/recaptcha/enterprise.js?render=6LcTEST-ent-v3xxxxxxxxxxxxxxxxxxxxxxxxxx"></script>
+    <script>
+      document.getElementById("go").addEventListener("click", function () {
+        grecaptcha.enterprise.ready(function () {
+          grecaptcha.enterprise.execute("6LcTEST-ent-v3xxxxxxxxxxxxxxxxxxxxxxxxxx", { action: "checkout" }).then(function (token) {
+            show("promise", token);
+          });
+        });
+      });
+    </script>
+    <pre id="result"></pre>
+  </body>
+</html>

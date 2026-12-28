@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>hCaptcha, declarative with data-callback</title>
+    <script>
+      // Every page writes what its site code received into #result, one line each.
+      function show(label, value) {
+        document.getElementById("result").textContent += label + ":" + value + "\n";
+      }
+    </script>
+  </head>
+  <body>
+    <h1>hCaptcha, declarative with data-callback</h1>
+    <script>
+      function onSolved(token) {
+        show("callback", token);
+      }
+    </script>
+    <form id="form"><div class="h-captcha" data-sitekey="10000000-aaaa-4bbb-8ccc-000000000002" data-callback="onSolved"></div></form>
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <pre id="result"></pre>
+  </body>
+</html>

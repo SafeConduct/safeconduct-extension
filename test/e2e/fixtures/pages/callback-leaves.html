@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>A callback that submits the form at once</title>
+  </head>
+  <body>
+    <h1>A callback that submits the form at once</h1>
+    <!-- Like many sign-in forms: the captcha's callback submits, and the page is gone.
+         What the page could see of the signal at that moment goes along in the address. -->
+    <form id="form" action="plain.html" method="get">
+      <input type="hidden" name="state" id="state" />
+      <input type="hidden" name="events" id="events" />
+      <div id="box"></div>
+    </form>
+    <script>
+      function onLoad() {
+        turnstile.render("#box", {
+          sitekey: "0x4AAAAAAATESTleaves00",
+          callback: function () {
+            document.getElementById("state").value = document.documentElement.getAttribute("data-safeconduct");
+            document.getElementById("events").value = (window.__events || []).map(function (e) { return e.name; }).join(",");
+            document.getElementById("form").submit();
+          },
+        });
+      }
+    </script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onLoad&render=explicit" async defer></script>
+  </body>
+</html>

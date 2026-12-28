@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Dashboard (test stand-in)</title>
+  </head>
+  <body>
+    <h1>Dashboard (test stand-in)</h1>
+    <p>Stands in for the pages of the SafeConduct site the extension opens: the connect page, Credits and Keys.</p>
+    <script>
+      // What the real connect page does: it talks to the extension named in ?ext= with
+      // chrome.runtime.sendMessage. The tests call this with the messages they want sent.
+      function sendToExtension(message, extensionId) {
+        var ext = extensionId || new URLSearchParams(location.search).get("ext");
+        return new Promise(function (resolve) {
+          if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) return resolve({ unreachable: "this page has no way to message an extension" });
+          chrome.runtime.sendMessage(ext, message, function (reply) {
+            resolve(chrome.runtime.lastError ? { unreachable: chrome.runtime.lastError.message } : reply === undefined || reply === null ? { empty: true } : reply);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
